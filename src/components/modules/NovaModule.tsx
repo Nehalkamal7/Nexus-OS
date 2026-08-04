@@ -214,6 +214,9 @@ export const NovaModule: React.FC<NovaModuleProps> = ({ currentUser, onOpenDrawe
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           prompt: textToSend,
+          history: messages
+            .filter((m) => m.id !== "m-1" && !m.id.startsWith("m-"))
+            .map((m) => ({ role: m.sender === "user" ? "user" : "assistant", content: m.text })),
           context: {
             user: user.name,
             role: user.role,
@@ -223,6 +226,7 @@ export const NovaModule: React.FC<NovaModuleProps> = ({ currentUser, onOpenDrawe
             timestamp: new Date().toISOString(),
           },
         }),
+
       });
 
       const data = await response.json();
