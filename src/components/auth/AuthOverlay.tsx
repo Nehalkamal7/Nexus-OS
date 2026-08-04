@@ -97,7 +97,7 @@ export const AuthOverlay: React.FC<AuthOverlayProps> = ({
                   <div className="flex justify-between items-center mb-1">
                     <label className="text-xs font-semibold text-[#393E46]">Password</label>
                     <button
-                      onClick={() => onSelectScreen("forgot_password")}
+                      onClick={() => onSelectScreen?.("forgot_password")}
                       className="text-xs text-[#2563EB] hover:underline"
                     >
                       Forgot Password?
@@ -133,7 +133,7 @@ export const AuthOverlay: React.FC<AuthOverlayProps> = ({
 
               <div className="text-center pt-2 border-t border-[#E5E5E5] text-xs text-[#929AAB]">
                 Need a workspace?{" "}
-                <button onClick={() => onSelectScreen("register")} className="text-[#2563EB] font-semibold hover:underline">
+                <button onClick={() => onSelectScreen?.("register")} className="text-[#2563EB] font-semibold hover:underline">
                   Create an Organization
                 </button>
               </div>
@@ -188,7 +188,7 @@ export const AuthOverlay: React.FC<AuthOverlayProps> = ({
               </div>
 
               <button
-                onClick={() => onSelectScreen("verify_email")}
+                onClick={() => onSelectScreen?.("verify_email")}
                 className="w-full py-2.5 bg-[#393E46] text-white rounded-xl text-xs font-bold hover:bg-[#2A2E35] transition-colors shadow-nexus-sm"
               >
                 Continue to Email Verification
@@ -196,7 +196,7 @@ export const AuthOverlay: React.FC<AuthOverlayProps> = ({
 
               <div className="text-center pt-2 text-xs text-[#929AAB]">
                 Already have an account?{" "}
-                <button onClick={() => onSelectScreen("login")} className="text-[#2563EB] font-semibold hover:underline">
+                <button onClick={() => onSelectScreen?.("login")} className="text-[#2563EB] font-semibold hover:underline">
                   Log In
                 </button>
               </div>
@@ -255,7 +255,7 @@ export const AuthOverlay: React.FC<AuthOverlayProps> = ({
               </div>
 
               <button
-                onClick={() => onSelectScreen("onboarding")}
+                onClick={() => onSelectScreen?.("onboarding")}
                 className="w-full py-2.5 bg-[#16A34A] text-white rounded-xl text-xs font-bold hover:bg-[#15803D] transition-colors"
               >
                 Confirm Verification & Start Onboarding
