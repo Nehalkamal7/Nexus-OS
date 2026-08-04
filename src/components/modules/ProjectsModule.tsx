@@ -436,6 +436,90 @@ export const ProjectsModule: React.FC<ProjectsModuleProps> = ({
           </div>
         </div>
       )}
+      {/* NEW PROJECT MODAL */}
+      {isCreateProjectOpen && (
+        <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl w-full max-w-md shadow-nexus-lg border border-[#E5E5E5]">
+            <div className="flex items-center justify-between p-5 border-b border-[#E5E5E5]">
+              <div className="flex items-center gap-2">
+                <Briefcase className="w-4 h-4 text-[#393E46]" />
+                <h3 className="text-sm font-bold text-[#393E46]">Create New Project</h3>
+              </div>
+              <button
+                onClick={() => setIsCreateProjectOpen(false)}
+                className="p-1.5 rounded-lg text-[#929AAB] hover:bg-[#EEEEEE] transition-colors"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <form onSubmit={handleCreateProject} className="p-5 space-y-4">
+              <div>
+                <label className="text-[11px] font-bold text-[#393E46] uppercase">Project Name</label>
+                <input
+                  autoFocus
+                  value={newProjectName}
+                  onChange={(e) => setNewProjectName(e.target.value)}
+                  placeholder="Apollo Platform Rebuild"
+                  className="mt-1 w-full px-3 py-2 bg-[#F7F7F7] border border-[#E5E5E5] rounded-xl text-xs text-[#393E46] focus:outline-none focus:border-[#393E46]"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="text-[11px] font-bold text-[#393E46] uppercase">Code</label>
+                  <input
+                    value={newProjectCode}
+                    onChange={(e) => setNewProjectCode(e.target.value)}
+                    placeholder="APL"
+                    className="mt-1 w-full px-3 py-2 bg-[#F7F7F7] border border-[#E5E5E5] rounded-xl text-xs text-[#393E46] focus:outline-none focus:border-[#393E46]"
+                  />
+                </div>
+                <div>
+                  <label className="text-[11px] font-bold text-[#393E46] uppercase">Budget (USD)</label>
+                  <input
+                    type="number"
+                    value={newProjectBudget}
+                    onChange={(e) => setNewProjectBudget(e.target.value)}
+                    className="mt-1 w-full px-3 py-2 bg-[#F7F7F7] border border-[#E5E5E5] rounded-xl text-xs text-[#393E46] focus:outline-none focus:border-[#393E46]"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="text-[11px] font-bold text-[#393E46] uppercase">Project Owner</label>
+                <select
+                  value={newProjectOwnerId}
+                  onChange={(e) => setNewProjectOwnerId(e.target.value)}
+                  className="mt-1 w-full px-3 py-2 bg-[#F7F7F7] border border-[#E5E5E5] rounded-xl text-xs text-[#393E46] focus:outline-none focus:border-[#393E46]"
+                >
+                  {teamUsers.map((u) => (
+                    <option key={u.id} value={u.id}>
+                      {u.name} — {u.role}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="flex items-center justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setIsCreateProjectOpen(false)}
+                  className="px-4 py-2 bg-[#EEEEEE] text-[#393E46] rounded-xl text-xs font-bold"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="px-4 py-2 bg-[#393E46] text-white rounded-xl text-xs font-bold hover:bg-[#2A2E35]"
+                >
+                  Create Project
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
