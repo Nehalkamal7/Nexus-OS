@@ -42,6 +42,15 @@ interface ChatMessage {
   latency?: string;
 }
 
+interface ChatSession {
+  id: string;
+  title: string;
+  createdAt: number;
+  messages: ChatMessage[];
+}
+
+const NOVA_HISTORY_KEY = "nexusos.nova.sessions";
+
 export const NovaModule: React.FC<NovaModuleProps> = ({ currentUser, onOpenDrawer }) => {
   const user = currentUser || {
     id: "u-101",
@@ -52,18 +61,47 @@ export const NovaModule: React.FC<NovaModuleProps> = ({ currentUser, onOpenDrawe
     department: "Leadership",
   };
 
+  const createWelcomeMessage = (): ChatMessage => ({
+    id: `m-${Date.now()}`,
+    sender: "nova",
+    text: `Welcome to the NOVA Enterprise AI Command Center, ${user.name}.\n\nI am fully initialized and connected to the NexusOS kernel, financial ledgers, CRM pipeline, and system metrics. Select a pre-configured workflow below or enter any prompt to begin.`,
+    time: "Just now",
+    source: "gemini-3.6-flash",
+    tokens: 42,
+    latency: "120ms",
+  });
+
+  const createSession = (): ChatSession => ({
+    id: `sess-${Date.now()}`,
+    title: "New Conversation",
+    createdAt: Date.now(),
+    messages: [createWelcomeMessage()],
+  });
+
   const [activeWorkflow, setActiveWorkflow] = useState<"chat" | "analytics" | "tasks" | "code">("chat");
-  const [messages, setMessages] = useState<ChatMessage[]>([
-    {
-      id: "m-1",
-      sender: "nova",
-      text: `Welcome to the NOVA Enterprise AI Command Center, ${user.name}.\n\nI am fully initialized and connected to the NexusOS kernel, financial ledgers, CRM pipeline, and system metrics. Select a pre-configured workflow below or enter any prompt to begin.`,
-      time: "Just now",
-      source: "gemini-3.6-flash",
-      tokens: 42,
-      latency: "120ms",
-    },
-  ]);
+  const [sessions, setSessions] = useState<ChatSession[]>(() => [createSession()]);
+  const [activeSessionId, setActiveSessionId] = useState<string>(() => "");
+
+  const activeSession = sessions.find((s) => s.id === activeSessionId) || sessions[0];
+  const messages = activeSession ? activeSession.messages : [];
+
+  const setMessages = (updater: (prev: ChatMessage[]) => ChatMessage[]) => {
+    setSessions((prev) =>
+      prev.map((s) => {
+        if (s.id !== (activeSession ? activeSession.id : "")) return s;
+        const next = updater(s.messages);
+        const firstUser = next.find((m) => m.sender === "user");
+        return {
+          ...s,
+          messages: next,
+          title:
+            firstUser && s.title === "New Conversation"
+              ? firstUser.text.slice(0, 42) + (firstUser.text.length > 42 ? "…" : "")
+              : s.title,
+        };
+      })
+    );
+  };
 
   const [promptInput, setPromptInput] = useState("");
   const [loading, setLoading] = useState(false);
@@ -74,9 +112,53 @@ export const NovaModule: React.FC<NovaModuleProps> = ({ currentUser, onOpenDrawe
 
   const chatEndRef = useRef<HTMLDivElement>(null);
 
+  // Restore persisted chat history
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(NOVA_HISTORY_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw) as ChatSession[];
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          setSessions(parsed);
+          setActiveSessionId(parsed[0].id);
+        }
+      }
+    } catch {
+      // Ignore corrupt history
+    }
+  }, []);
+
+  // Persist chat history
+  useEffect(() => {
+    try {
+      localStorage.setItem(NOVA_HISTORY_KEY, JSON.stringify(sessions.slice(0, 20)));
+    } catch {
+      // Storage unavailable
+    }
+  }, [sessions]);
+
+  const handleNewChat = () => {
+    const session = createSession();
+    setSessions((prev) => [session, ...prev]);
+    setActiveSessionId(session.id);
+  };
+
+  const handleDeleteSession = (id: string) => {
+    setSessions((prev) => {
+      const next = prev.filter((s) => s.id !== id);
+      const result = next.length > 0 ? next : [createSession()];
+      if (id === (activeSession ? activeSession.id : "")) {
+        setActiveSessionId(result[0].id);
+      }
+      return result;
+    });
+  };
+
   useEffect(() => {
     chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, loading]);
+
+
 
   const quickWorkflows = [
     {
