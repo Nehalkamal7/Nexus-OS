@@ -501,8 +501,64 @@ export const NovaModule: React.FC<NovaModuleProps> = ({ currentUser, onOpenDrawe
           </div>
         </div>
 
-        {/* Right Col: Preset Workflows & System Telemetry */}
+        {/* Right Col: Chat History, Preset Workflows & System Telemetry */}
         <div className="space-y-6">
+          {/* Chat History Card */}
+          <div className="bg-white border border-[#E5E5E5] rounded-2xl p-5 shadow-nexus-sm space-y-4">
+            <div className="flex items-center justify-between border-b border-[#E5E5E5] pb-3">
+              <div className="flex items-center gap-2">
+                <MessageSquare className="w-4 h-4 text-[#393E46]" />
+                <h3 className="text-sm font-bold text-[#393E46]">Chat History</h3>
+              </div>
+              <button
+                onClick={handleNewChat}
+                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#393E46] text-white text-[11px] font-semibold hover:bg-[#2A2E35] transition-colors cursor-pointer"
+                title="Start a new conversation"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                <span>New Chat</span>
+              </button>
+            </div>
+
+            <div className="space-y-1.5 max-h-64 overflow-y-auto">
+              {sessions.map((s) => (
+                <div
+                  key={s.id}
+                  onClick={() => setActiveSessionId(s.id)}
+                  className={`group flex items-center justify-between gap-2 p-2.5 rounded-xl border cursor-pointer transition-colors ${
+                    activeSession && s.id === activeSession.id
+                      ? "bg-[#EEEEEE] border-[#393E46]/20"
+                      : "bg-[#F7F7F7] border-[#E5E5E5] hover:bg-[#EEEEEE]"
+                  }`}
+                >
+                  <div className="min-w-0">
+                    <div className="text-xs font-semibold text-[#393E46] truncate">{s.title}</div>
+                    <div className="text-[10px] text-[#929AAB] font-mono">
+                      {new Date(s.createdAt).toLocaleString([], {
+                        month: "short",
+                        day: "numeric",
+                        hour: "2-digit",
+                        minute: "2-digit",
+                      })}{" "}
+                      • {s.messages.length} msgs
+                    </div>
+                  </div>
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleDeleteSession(s.id);
+                    }}
+                    className="p-1 rounded-lg text-[#929AAB] hover:text-[#DC2626] hover:bg-white transition-colors opacity-0 group-hover:opacity-100"
+                    title="Delete conversation"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+
+
           {/* Preset Workflows Card */}
           <div className="bg-white border border-[#E5E5E5] rounded-2xl p-5 shadow-nexus-sm space-y-4">
             <div className="flex items-center justify-between border-b border-[#E5E5E5] pb-3">
