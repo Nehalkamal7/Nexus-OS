@@ -354,7 +354,7 @@ export const NovaModule: React.FC<NovaModuleProps> = ({ currentUser, onOpenDrawe
               </button>
 
               <button
-                onClick={() => setMessages([messages[0]])}
+                onClick={() => setMessages((prev) => prev.slice(0, 1))}
                 className="p-1.5 rounded-lg text-[#929AAB] hover:text-[#393E46] hover:bg-[#EEEEEE] transition-colors text-xs flex items-center gap-1"
                 title="Clear Session"
               >
