@@ -24,6 +24,9 @@ import {
   MicOff,
   Layers,
   ArrowRight,
+  Plus,
+  Trash2,
+
 } from "lucide-react";
 import { User } from "../../types";
 
@@ -42,6 +45,15 @@ interface ChatMessage {
   latency?: string;
 }
 
+interface ChatSession {
+  id: string;
+  title: string;
+  createdAt: number;
+  messages: ChatMessage[];
+}
+
+const NOVA_HISTORY_KEY = "nexusos.nova.sessions";
+
 export const NovaModule: React.FC<NovaModuleProps> = ({ currentUser, onOpenDrawer }) => {
   const user = currentUser || {
     id: "u-101",
@@ -52,18 +64,47 @@ export const NovaModule: React.FC<NovaModuleProps> = ({ currentUser, onOpenDrawe
     department: "Leadership",
   };
 
+  const createWelcomeMessage = (): ChatMessage => ({
+    id: `m-${Date.now()}`,
+    sender: "nova",
+    text: `Welcome to the NOVA Enterprise AI Command Center, ${user.name}.\n\nI am fully initialized and connected to the NexusOS kernel, financial ledgers, CRM pipeline, and system metrics. Select a pre-configured workflow below or enter any prompt to begin.`,
+    time: "Just now",
+    source: "gemini-3.6-flash",
+    tokens: 42,
+    latency: "120ms",
+  });
+
+  const createSession = (): ChatSession => ({
+    id: `sess-${Date.now()}`,
+    title: "New Conversation",
+    createdAt: Date.now(),
+    messages: [createWelcomeMessage()],
+  });
+
   const [activeWorkflow, setActiveWorkflow] = useState<"chat" | "analytics" | "tasks" | "code">("chat");
-  const [messages, setMessages] = useState<ChatMessage[]>([
-    {
-      id: "m-1",
-      sender: "nova",
-      text: `Welcome to the NOVA Enterprise AI Command Center, ${user.name}.\n\nI am fully initialized and connected to the NexusOS kernel, financial ledgers, CRM pipeline, and system metrics. Select a pre-configured workflow below or enter any prompt to begin.`,
-      time: "Just now",
-      source: "gemini-3.6-flash",
-      tokens: 42,
-      latency: "120ms",
-    },
-  ]);
+  const [sessions, setSessions] = useState<ChatSession[]>(() => [createSession()]);
+  const [activeSessionId, setActiveSessionId] = useState<string>(() => "");
+
+  const activeSession = sessions.find((s) => s.id === activeSessionId) || sessions[0];
+  const messages = activeSession ? activeSession.messages : [];
+
+  const setMessages = (updater: (prev: ChatMessage[]) => ChatMessage[]) => {
+    setSessions((prev) =>
+      prev.map((s) => {
+        if (s.id !== (activeSession ? activeSession.id : "")) return s;
+        const next = updater(s.messages);
+        const firstUser = next.find((m) => m.sender === "user");
+        return {
+          ...s,
+          messages: next,
+          title:
+            firstUser && s.title === "New Conversation"
+              ? firstUser.text.slice(0, 42) + (firstUser.text.length > 42 ? "…" : "")
+              : s.title,
+        };
+      })
+    );
+  };
 
   const [promptInput, setPromptInput] = useState("");
   const [loading, setLoading] = useState(false);
@@ -74,9 +115,53 @@ export const NovaModule: React.FC<NovaModuleProps> = ({ currentUser, onOpenDrawe
 
   const chatEndRef = useRef<HTMLDivElement>(null);
 
+  // Restore persisted chat history
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(NOVA_HISTORY_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw) as ChatSession[];
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          setSessions(parsed);
+          setActiveSessionId(parsed[0].id);
+        }
+      }
+    } catch {
+      // Ignore corrupt history
+    }
+  }, []);
+
+  // Persist chat history
+  useEffect(() => {
+    try {
+      localStorage.setItem(NOVA_HISTORY_KEY, JSON.stringify(sessions.slice(0, 20)));
+    } catch {
+      // Storage unavailable
+    }
+  }, [sessions]);
+
+  const handleNewChat = () => {
+    const session = createSession();
+    setSessions((prev) => [session, ...prev]);
+    setActiveSessionId(session.id);
+  };
+
+  const handleDeleteSession = (id: string) => {
+    setSessions((prev) => {
+      const next = prev.filter((s) => s.id !== id);
+      const result = next.length > 0 ? next : [createSession()];
+      if (id === (activeSession ? activeSession.id : "")) {
+        setActiveSessionId(result[0].id);
+      }
+      return result;
+    });
+  };
+
   useEffect(() => {
     chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, loading]);
+
+
 
   const quickWorkflows = [
     {
@@ -132,6 +217,9 @@ export const NovaModule: React.FC<NovaModuleProps> = ({ currentUser, onOpenDrawe
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           prompt: textToSend,
+          history: messages
+            .filter((m) => m.id !== "m-1" && !m.id.startsWith("m-"))
+            .map((m) => ({ role: m.sender === "user" ? "user" : "assistant", content: m.text })),
           context: {
             user: user.name,
             role: user.role,
@@ -141,6 +229,7 @@ export const NovaModule: React.FC<NovaModuleProps> = ({ currentUser, onOpenDrawe
             timestamp: new Date().toISOString(),
           },
         }),
+
       });
 
       const data = await response.json();
@@ -268,7 +357,7 @@ export const NovaModule: React.FC<NovaModuleProps> = ({ currentUser, onOpenDrawe
               </button>
 
               <button
-                onClick={() => setMessages([messages[0]])}
+                onClick={() => setMessages((prev) => prev.slice(0, 1))}
                 className="p-1.5 rounded-lg text-[#929AAB] hover:text-[#393E46] hover:bg-[#EEEEEE] transition-colors text-xs flex items-center gap-1"
                 title="Clear Session"
               >
@@ -415,8 +504,64 @@ export const NovaModule: React.FC<NovaModuleProps> = ({ currentUser, onOpenDrawe
           </div>
         </div>
 
-        {/* Right Col: Preset Workflows & System Telemetry */}
+        {/* Right Col: Chat History, Preset Workflows & System Telemetry */}
         <div className="space-y-6">
+          {/* Chat History Card */}
+          <div className="bg-white border border-[#E5E5E5] rounded-2xl p-5 shadow-nexus-sm space-y-4">
+            <div className="flex items-center justify-between border-b border-[#E5E5E5] pb-3">
+              <div className="flex items-center gap-2">
+                <MessageSquare className="w-4 h-4 text-[#393E46]" />
+                <h3 className="text-sm font-bold text-[#393E46]">Chat History</h3>
+              </div>
+              <button
+                onClick={handleNewChat}
+                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#393E46] text-white text-[11px] font-semibold hover:bg-[#2A2E35] transition-colors cursor-pointer"
+                title="Start a new conversation"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                <span>New Chat</span>
+              </button>
+            </div>
+
+            <div className="space-y-1.5 max-h-64 overflow-y-auto">
+              {sessions.map((s) => (
+                <div
+                  key={s.id}
+                  onClick={() => setActiveSessionId(s.id)}
+                  className={`group flex items-center justify-between gap-2 p-2.5 rounded-xl border cursor-pointer transition-colors ${
+                    activeSession && s.id === activeSession.id
+                      ? "bg-[#EEEEEE] border-[#393E46]/20"
+                      : "bg-[#F7F7F7] border-[#E5E5E5] hover:bg-[#EEEEEE]"
+                  }`}
+                >
+                  <div className="min-w-0">
+                    <div className="text-xs font-semibold text-[#393E46] truncate">{s.title}</div>
+                    <div className="text-[10px] text-[#929AAB] font-mono">
+                      {new Date(s.createdAt).toLocaleString([], {
+                        month: "short",
+                        day: "numeric",
+                        hour: "2-digit",
+                        minute: "2-digit",
+                      })}{" "}
+                      • {s.messages.length} msgs
+                    </div>
+                  </div>
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleDeleteSession(s.id);
+                    }}
+                    className="p-1 rounded-lg text-[#929AAB] hover:text-[#DC2626] hover:bg-white transition-colors opacity-0 group-hover:opacity-100"
+                    title="Delete conversation"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+
+
           {/* Preset Workflows Card */}
           <div className="bg-white border border-[#E5E5E5] rounded-2xl p-5 shadow-nexus-sm space-y-4">
             <div className="flex items-center justify-between border-b border-[#E5E5E5] pb-3">
