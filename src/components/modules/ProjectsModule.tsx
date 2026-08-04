@@ -32,6 +32,12 @@ export const ProjectsModule: React.FC<ProjectsModuleProps> = ({
   const [tasks, setTasks] = useState<ProjectTask[]>(initialTasks);
   const [selectedTask, setSelectedTask] = useState<ProjectTask | null>(null);
   const [isCreateTaskOpen, setIsCreateTaskOpen] = useState(false);
+  const [projectList, setProjectList] = useState<Project[]>(projects);
+  const [isCreateProjectOpen, setIsCreateProjectOpen] = useState(false);
+  const [newProjectName, setNewProjectName] = useState("");
+  const [newProjectCode, setNewProjectCode] = useState("");
+  const [newProjectBudget, setNewProjectBudget] = useState("250000");
+  const [newProjectOwnerId, setNewProjectOwnerId] = useState(teamUsers[0].id);
 
   // New task form state
   const [newTaskTitle, setNewTaskTitle] = useState("");
@@ -52,7 +58,7 @@ export const ProjectsModule: React.FC<ProjectsModuleProps> = ({
     const assignee = teamUsers.find((u) => u.id === newTaskAssigneeId) || teamUsers[0];
     const newTask: ProjectTask = {
       id: `task-${Date.now()}`,
-      projectId: projects[0].id,
+      projectId: projectList[0].id,
       title: newTaskTitle,
       description: newTaskDesc || "Created from NexusOS Kanban workspace.",
       status: "todo",
@@ -68,6 +74,33 @@ export const ProjectsModule: React.FC<ProjectsModuleProps> = ({
     setNewTaskTitle("");
     setNewTaskDesc("");
     setIsCreateTaskOpen(false);
+  };
+
+  const handleCreateProject = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newProjectName.trim()) return;
+
+    const owner = teamUsers.find((u) => u.id === newProjectOwnerId) || teamUsers[0];
+    const newProject: Project = {
+      id: `proj-${Date.now()}`,
+      name: newProjectName,
+      code: (newProjectCode || newProjectName.slice(0, 3)).toUpperCase(),
+      status: "planning",
+      progress: 0,
+      owner,
+      budget: Number(newProjectBudget) || 0,
+      spent: 0,
+      startDate: new Date().toISOString().slice(0, 10),
+      endDate: new Date(Date.now() + 1000 * 60 * 60 * 24 * 90).toISOString().slice(0, 10),
+      tasksCount: 0,
+      members: [owner],
+    };
+
+    setProjectList([newProject, ...projectList]);
+    setNewProjectName("");
+    setNewProjectCode("");
+    setNewProjectBudget("250000");
+    setIsCreateProjectOpen(false);
   };
 
   const columns: { status: TaskStatus; label: string }[] = [
@@ -132,6 +165,16 @@ export const ProjectsModule: React.FC<ProjectsModuleProps> = ({
           </button>
         </div>
 
+        <div className="flex items-center gap-2 shrink-0">
+        <button
+          onClick={() => setIsCreateProjectOpen(true)}
+          className="flex items-center gap-1.5 px-3.5 py-2 bg-amber-400 text-[#393E46] rounded-xl text-xs font-bold hover:bg-amber-300 transition-colors shadow-nexus-sm shrink-0 cursor-pointer"
+          title="Create a new project"
+        >
+          <Plus className="w-4 h-4" />
+          <span>New Project</span>
+        </button>
+
         <button
           onClick={() => setIsCreateTaskOpen(true)}
           className="flex items-center gap-1.5 px-3.5 py-2 bg-[#393E46] text-white rounded-xl text-xs font-bold hover:bg-[#2A2E35] transition-colors shadow-nexus-sm shrink-0 cursor-pointer"
@@ -139,6 +182,7 @@ export const ProjectsModule: React.FC<ProjectsModuleProps> = ({
           <Plus className="w-4 h-4" />
           <span>Create Task</span>
         </button>
+        </div>
       </div>
 
       {/* TAB 1: KANBAN BOARD */}
@@ -240,7 +284,7 @@ export const ProjectsModule: React.FC<ProjectsModuleProps> = ({
         <div className="p-6 bg-white border border-[#E5E5E5] rounded-3xl shadow-nexus-sm space-y-4">
           <h3 className="text-sm font-bold text-[#393E46]">Q3 Enterprise Projects Gantt Timeline</h3>
           <div className="space-y-4">
-            {projects.map((p) => (
+            {projectList.map((p) => (
               <div key={p.id} className="p-4 bg-[#F7F7F7] border border-[#E5E5E5] rounded-2xl space-y-2">
                 <div className="flex items-center justify-between text-xs">
                   <span className="font-bold text-[#393E46]">{p.name} ({p.code})</span>
@@ -289,7 +333,7 @@ export const ProjectsModule: React.FC<ProjectsModuleProps> = ({
         <div className="p-6 bg-white border border-[#E5E5E5] rounded-3xl shadow-nexus-sm space-y-4">
           <h3 className="text-sm font-bold text-[#393E46]">Budget vs Actual Expenditure</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {projects.map((p) => (
+            {projectList.map((p) => (
               <div key={p.id} className="p-4 bg-[#F7F7F7] border border-[#E5E5E5] rounded-2xl space-y-2 text-xs">
                 <div className="flex justify-between font-bold text-[#393E46]">
                   <span>{p.name}</span>
