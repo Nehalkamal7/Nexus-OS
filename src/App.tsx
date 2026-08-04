@@ -135,6 +135,7 @@ export default function App() {
                 avatar: e.avatar,
                 role: e.role,
                 department: e.department,
+                status: "active" as const,
               }))}
             />
           )}

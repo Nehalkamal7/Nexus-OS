@@ -74,6 +74,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     role: "Executive VP & COO",
     avatar: "AV",
     department: "Executive Leadership",
+    status: "active",
   };
 
   const handleModuleClick = (mod: ModuleType) => {
