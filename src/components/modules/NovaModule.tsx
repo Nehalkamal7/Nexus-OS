@@ -24,6 +24,9 @@ import {
   MicOff,
   Layers,
   ArrowRight,
+  Plus,
+  Trash2,
+
 } from "lucide-react";
 import { User } from "../../types";
 
