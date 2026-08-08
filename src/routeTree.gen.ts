@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ApiHealthRouteImport } from './routes/api/health'
 import { Route as ApiNovaRouteImport } from './routes/api/nova'
+import { Route as ApiPublicWebhooksInboundRouteImport } from './routes/api/public/webhooks/inbound'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -28,35 +29,50 @@ const ApiNovaRoute = ApiNovaRouteImport.update({
   path: '/api/nova',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicWebhooksInboundRoute =
+  ApiPublicWebhooksInboundRouteImport.update({
+    id: '/api/public/webhooks/inbound',
+    path: '/api/public/webhooks/inbound',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/api/health': typeof ApiHealthRoute
   '/api/nova': typeof ApiNovaRoute
+  '/api/public/webhooks/inbound': typeof ApiPublicWebhooksInboundRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/api/health': typeof ApiHealthRoute
   '/api/nova': typeof ApiNovaRoute
+  '/api/public/webhooks/inbound': typeof ApiPublicWebhooksInboundRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/api/health': typeof ApiHealthRoute
   '/api/nova': typeof ApiNovaRoute
+  '/api/public/webhooks/inbound': typeof ApiPublicWebhooksInboundRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/api/health' | '/api/nova'
+  fullPaths: '/' | '/api/health' | '/api/nova' | '/api/public/webhooks/inbound'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/api/health' | '/api/nova'
-  id: '__root__' | '/' | '/api/health' | '/api/nova'
+  to: '/' | '/api/health' | '/api/nova' | '/api/public/webhooks/inbound'
+  id:
+    | '__root__'
+    | '/'
+    | '/api/health'
+    | '/api/nova'
+    | '/api/public/webhooks/inbound'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ApiHealthRoute: typeof ApiHealthRoute
   ApiNovaRoute: typeof ApiNovaRoute
+  ApiPublicWebhooksInboundRoute: typeof ApiPublicWebhooksInboundRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -82,6 +98,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiNovaRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/webhooks/inbound': {
+      id: '/api/public/webhooks/inbound'
+      path: '/api/public/webhooks/inbound'
+      fullPath: '/api/public/webhooks/inbound'
+      preLoaderRoute: typeof ApiPublicWebhooksInboundRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -89,6 +112,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ApiHealthRoute: ApiHealthRoute,
   ApiNovaRoute: ApiNovaRoute,
+  ApiPublicWebhooksInboundRoute: ApiPublicWebhooksInboundRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
