@@ -1,24 +1,40 @@
-# Platform Mirror
+# NexusOS — Modular AI Business Operating System
 
-apply the exact platform without changing any single detail
+NexusOS is a modular, plugin-based SaaS Business Operating System that unifies core enterprise operations with an integrated AI copilot (**NOVA**) in a single workspace.
 
-This project was built with [Lovable](https://lovable.dev).
+## Core Modules
 
-## Build with Lovable
+Found in `src/components/modules/`:
+- **Executive Dashboard** — High-level business KPIs and visual analytics (`recharts`).
+- **NOVA AI Copilot** — Dedicated module + persistent drawer (`NovaDrawer`) powered by `@google/genai`.
+- **Projects & Calendar** — Delivery tracking, schedules, and command palette navigation (`cmdk`).
+- **CRM & Chat** — Customer pipelines and internal team communication.
+- **HR, Finance & Inventory** — Operational back-office management modules.
+- **Documents & Reports** — Centralized knowledge base and reporting views.
+- **Admin, Settings & Marketplace** — Plugin marketplace, user profiles, and workspace governance.
 
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/eb9f692f-90ae-42a5-b7a6-9b8e69daac42).
+## Tech Stack
 
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
+- **Frontend:** React 19, TypeScript, Vite, TanStack Start / Router / Query
+- **UI & Visualization:** Tailwind CSS v4, Radix UI, Lucide Icons, Motion, Recharts
+- **Backend & Auth:** Supabase (`@supabase/supabase-js`)
+- **AI Integration:** Google GenAI SDK (`@google/genai`)
+- **Validation & Forms:** React Hook Form + Zod
 
-## Development
+## Local Development
 
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
-
-```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
+```bash
+npm install
 npm run dev
 ```
+
+Build for production:
+
+```bash
+npm run build
+npm run preview
+```
+
+## Environment Variables
+
+Configure your Supabase and Gemini credentials in `.env` before connecting live workspace data.
